@@ -1,0 +1,8 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+~$*
+# byte-identical copies of certificate.pdf saved with image extensions
+certificate.jpeg
+IBMDesign20260716-8-qv1p02.png

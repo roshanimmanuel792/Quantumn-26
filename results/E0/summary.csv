@@ -1,0 +1,7 @@
+mode,rounds,fault_sites,graphlike_distance,raw_failures,majority_failures,last_round_failures,mwpm_history_failures,ml_history_failures
+reset,1,87,3,14,0,8,0,0
+reset,2,166,3,26,0,8,0,0
+reset,3,245,3,38,0,8,0,0
+no_reset,1,85,3,14,0,8,0,0
+no_reset,2,162,3,26,0,8,0,0
+no_reset,3,239,3,38,0,8,0,0

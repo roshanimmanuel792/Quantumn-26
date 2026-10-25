@@ -1,0 +1,7 @@
+wrote E:\Quantumn\figures\e1_success_vs_rounds.png
+wrote E:\Quantumn\figures\e2_noise_sweep.png
+wrote E:\Quantumn\figures\e3_reset_vs_noreset.png
+wrote E:\Quantumn\figures\e4_ablation.png
+wrote E:\Quantumn\figures\e7_extraction_vs_none.png
+wrote E:\Quantumn\figures\e1_detection_rates.png
+wrote E:\Quantumn\results\tables.md

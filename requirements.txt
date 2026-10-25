@@ -1,0 +1,11 @@
+stim==1.16.0
+pymatching==2.4.0
+qiskit==2.6.1
+qiskit-aer==0.18.0
+numpy==2.5.4
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.1.1
+pylatexenc==2.10
+python-docx==1.2.0  # report building
+pymupdf==2.0  # report building (page rendering)

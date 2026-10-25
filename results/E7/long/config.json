@@ -1,0 +1,26 @@
+{
+  "experiment": "E7 longer memories: where (if anywhere) extraction starts to pay off",
+  "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    15,
+    20
+  ],
+  "shots": 2000000,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "qiskit": "2.6.1",
+    "qiskit-aer": "0.18.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "experiment": "Qiskit cross-checks",
+  "p": 0.02,
+  "noisy_shots": 100000,
+  "fidelity_shots": 20000,
+  "seed": 7,
+  "noise": {
+    "p_gate": 0.02,
+    "p_idle": 0.02,
+    "p_meas": 0.02,
+    "p_reset": 0.02,
+    "ideal_final_readout": false,
+    "p_prep_gate": null
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "qiskit": "2.6.1",
+    "qiskit-aer": "0.18.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  }
+}

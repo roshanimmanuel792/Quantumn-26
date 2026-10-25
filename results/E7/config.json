@@ -1,0 +1,32 @@
+{
+  "experiment": "E7 extraction vs no extraction",
+  "shots": 2000000,
+  "models": {
+    "uniform": {
+      "p_gate": 0.01,
+      "p_idle": 0.01,
+      "p_meas": 0.01,
+      "p_reset": 0.01,
+      "ideal_final_readout": false,
+      "p_prep_gate": null
+    },
+    "idle_light": {
+      "p_gate": 0.01,
+      "p_idle": 0.001,
+      "p_meas": 0.01,
+      "p_reset": 0.01,
+      "ideal_final_readout": false,
+      "p_prep_gate": null
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "qiskit": "2.6.1",
+    "qiskit-aer": "0.18.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  }
+}

@@ -1,0 +1,13 @@
+rounds,decoder_a,decoder_b,only_a_fails,only_b_fails,mcnemar_p
+1,mwpm_history,majority,1454,913,7.328159949863079e-29
+1,mwpm_history,last_round,3039,13924,0.0
+1,ml_history,majority,606,650,0.22499483523447866
+1,ml_history,mwpm_history,1519,2104,2.3971222668741975e-22
+2,mwpm_history,majority,3090,5023,4.992143301566575e-103
+2,mwpm_history,last_round,4531,16479,0.0
+2,ml_history,majority,1598,4604,0.0
+2,ml_history,mwpm_history,3101,4174,2.362774988210502e-36
+3,mwpm_history,majority,4959,12086,0.0
+3,mwpm_history,last_round,6169,21863,0.0
+3,ml_history,majority,2750,11270,0.0
+3,ml_history,mwpm_history,3651,5044,1.3375885448707432e-50

@@ -1,0 +1,30 @@
+{
+  "experiment": "E1 headline: 1/2/3 rounds at p=0.01",
+  "noise": {
+    "p_gate": 0.01,
+    "p_idle": 0.01,
+    "p_meas": 0.01,
+    "p_reset": 0.01,
+    "ideal_final_readout": false,
+    "p_prep_gate": null
+  },
+  "mode": "reset",
+  "logical": 0,
+  "shots": 2000000,
+  "seeds": {
+    "1": 101,
+    "2": 102,
+    "3": 103
+  },
+  "syndromes_npz": "meas_r{r}: np.packbits of raw records (shots x 2r+3), Stim measurement order",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "qiskit": "2.6.1",
+    "qiskit-aer": "0.18.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  }
+}
