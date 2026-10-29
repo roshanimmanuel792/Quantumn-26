@@ -38,7 +38,13 @@ python -m venv .venv
 .venv\Scripts\python scripts\make_figures.py           # figures/*.png and results/tables.md
 .venv\Scripts\python scripts\render_console.py         # run-log images figures/console_*.png
 .venv\Scripts\python scripts\build_report.py           # report/Team24_QC_Report.docx + .pdf (needs MS Word)
+.venv\Scripts\python scripts\export_visualizer.py      # visualizer/: QASM for IBM Quantum Composer, Quirk links
+python scripts\quirk_screenshots.py                    # figures/quirk_*.png (needs Playwright + Chromium, internet)
 ```
+
+**Interactive demo:** open `visualizer/syndrome_lab.html` in any browser (no install, no login). Place faults on the 3-round circuit, play it, and compare the decoders; the page also charts the project's results from `results/tables.md`.
+
+To see the circuit run gate by gate, open a link in `visualizer/quirk_links.md` (Quirk, in the browser, no login; 1–3 rounds). The `visualizer/*.qasm` files are the exact project circuits for IBM Quantum Composer (needs an IBM login).
 
 Single test: `.venv\Scripts\python -m pytest -q tests/test_decoders.py::test_mcnemar`
 

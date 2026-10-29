@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Syndrome Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column lab bench. Circuit on top, readouts below, real results last. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #17202b; --muted: #566273; --line: #d6dde6; --wire: #a3adbb;
+  --band: #eaeef3; --one: #e2720b; --fault: #cc2f45; --ok: #1d7f47; --bad: #b4233a;
+  --s1: #a87200; --s2: #c03c8f; --s3: #009a8e; --s4: #2b59c3;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151c; --surface: #171e27; --ink: #e5eaf0; --muted: #9aa6b5; --line: #2b3541; --wire: #5f6b7b;
+  --band: #1b232d; --one: #f59a35; --fault: #ff5d73; --ok: #45c17e; --bad: #ff6b7f;
+  --s1: #b8821a; --s2: #d35ea6; --s3: #1fab9e; --s4: #5b84f0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10151c; --surface: #171e27; --ink: #e5eaf0; --muted: #9aa6b5; --line: #2b3541; --wire: #5f6b7b;
+  --band: #1b232d; --one: #f59a35; --fault: #ff5d73; --ok: #45c17e; --bad: #ff6b7f;
+  --s1: #b8821a; --s2: #d35ea6; --s3: #1fab9e; --s4: #5b84f0; color-scheme: dark }
+
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; }
+h2 { font-size: 24px; }
+h3 { font-size: 17px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 17px; color: var(--muted); }
+header { display: grid; gap: 12px; }
+.ps { border-left: 3px solid var(--ink); padding: 4px 0 4px 14px; font-size: 15px; }
+.ps b { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; display: block; color: var(--muted); }
+
+section { display: grid; gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; align-content: start; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group > span { font: 600 11px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+button { font: 500 14px/1 var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 2px solid var(--s4); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+button.primary { background: var(--one); border-color: var(--one); color: #fff; font-weight: 600; }
+
+.circuit-scroll { overflow-x: auto; }
+#circuit { display: block; min-width: 760px; width: 100%; height: auto; font-family: var(--f-mono); }
+.hint { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+.story { font-size: 15px; background: var(--band); border-radius: 8px; padding: 12px 14px; }
+.story strong { font-family: var(--f-display); font-size: 16px; }
+
+.readouts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; }
+@media (max-width: 760px) { .readouts { grid-template-columns: 1fr; } }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.syn { width: 100%; font: 14px var(--f-mono); }
+.syn th { font: 600 11px/1.3 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 6px 4px; }
+.syn th:first-child { text-align: left; }
+.syn td { text-align: center; padding: 6px 4px; border-top: 1px solid var(--line); }
+.syn td:first-child { text-align: left; font: 13px var(--f-body); color: var(--muted); }
+.bit { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; font-weight: 600; }
+.bit.one { color: var(--one); }
+.bit.event { border-color: var(--fault); }
+.bit.wait { color: var(--line); }
+.tbl-note { font-size: 13px; color: var(--muted); }
+
+.dec { display: grid; gap: 10px; }
+.drow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.drow:last-child { border-bottom: 0; padding-bottom: 0; }
+.drow h3 { font-size: 16px; }
+.drow p { font-size: 13px; color: var(--muted); grid-column: 1; }
+.drow .calc { font: 13px var(--f-mono); grid-column: 1; }
+.pill { grid-row: 1 / span 3; grid-column: 2; font: 600 13px/1 var(--f-body); padding: 7px 10px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); }
+.pill.bad { color: var(--bad); }
+.pill.wait { color: var(--muted); }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; }
+.tile .k { font: 600 11px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tile .v { font: 600 34px/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tile .d { font-size: 13px; color: var(--muted); }
+
+.charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 820px) { .charts { grid-template-columns: 1fr; } }
+#ch-e7 { min-width: 640px; }
+.chart svg { width: 100%; height: auto; display: block; font-family: var(--f-body); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+details { font-size: 13px; }
+details summary { cursor: pointer; color: var(--muted); }
+details table { margin-top: 8px; font: 12px var(--f-mono); }
+details td, details th { padding: 3px 10px 3px 0; text-align: right; }
+details th:first-child, details td:first-child { text-align: left; }
+.src { font-size: 12px; color: var(--muted); }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); font: 12px/1.4 var(--f-body);
+  padding: 6px 8px; border-radius: 6px; max-width: 240px; z-index: 20; }
+footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+code { font-family: var(--f-mono); font-size: 0.92em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">23CS2037 Quantum Computing · IA-3 · Team 24</div>
+    <h1>Syndrome Lab</h1>
+    <p class="lede">Three data qubits hold one protected qubit. Two helper qubits check them every round. Add a fault, run the rounds, and see what each decoder concludes.</p>
+    <p class="ps"><b>Problem #24</b>Run 3 rounds of syndrome measurement with ancilla reset and noisy gates. Compare logical fidelity after 1, 2 and 3 rounds, and explain why syndrome extraction itself can introduce errors.</p>
+  </header>
+
+  <section aria-labelledby="h-run">
+    <h2 id="h-run">Run the circuit</h2>
+    <div class="panel">
+      <div class="controls">
+        <div class="group" role="group" aria-label="Scenario"><span>Scenario</span>
+          <button id="p-none">No fault</button>
+          <button id="p-data">Data error</button>
+          <button id="p-meas">Wrong readout</button>
+          <button id="p-inside">Fault inside the check</button>
+          <button id="p-two">Two faults</button>
+        </div>
+        <div class="group" role="group" aria-label="Rounds"><span>Rounds</span>
+          <button id="r-1">1</button><button id="r-2">2</button><button id="r-3">3</button>
+        </div>
+        <div class="group"><button id="play" class="primary">▶ Play</button><button id="step">Step</button></div>
+      </div>
+      <div class="circuit-scroll"><svg id="circuit" role="img" aria-label="Syndrome extraction circuit"></svg></div>
+      <div class="hint">
+        <span class="key"><span class="sw" style="background:var(--wire)"></span>qubit is 0</span>
+        <span class="key"><span class="sw" style="background:var(--one)"></span>qubit is 1 (flipped)</span>
+        <span class="key"><span class="dot" style="background:var(--fault)"></span>fault you added</span>
+        <span>Click any small circle on the circuit to add or remove a fault there.</span>
+      </div>
+      <p class="story" id="story" aria-live="polite"></p>
+    </div>
+
+    <div class="readouts">
+      <div class="panel">
+        <h3>Syndrome history</h3>
+        <table class="syn" id="syn"></table>
+        <p class="tbl-note">A ringed bit changed since the previous round: a <em>detection event</em>. The last column compares the final data readout with the last round.</p>
+      </div>
+      <div class="panel">
+        <h3>What each decoder concludes</h3>
+        <div class="dec" id="dec"></div>
+      </div>
+    </div>
+    <p class="src">The circuit shows the |000⟩ part of the stored state. The |111⟩ part gives the same syndromes, so checking never reveals or disturbs the stored value. Faults here are placed by hand and the circuit is otherwise noise-free; the noisy results are below.</p>
+  </section>
+
+  <section aria-labelledby="h-res">
+    <h2 id="h-res">What the noise does over 1, 2 and 3 rounds</h2>
+    <p>Our simulations put noise on every operation (p = 0.01) and ran 2,000,000 shots per point. These are the project's results, unchanged.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="charts">
+      <div class="panel chart">
+        <h3>Failures per 1,000 runs, by decoder</h3>
+        <div class="legend" id="lg-dec"></div>
+        <svg id="ch-dec" viewBox="0 0 520 300" role="img" aria-label="Failures per 1000 runs for each decoder after 1, 2 and 3 rounds"></svg>
+        <p class="tbl-note" id="unenc"></p>
+        <details><summary>Show as table</summary><table id="tb-dec"></table></details>
+      </div>
+      <div class="panel chart">
+        <h3>Where the failures come from</h3>
+        <div class="group" role="group" aria-label="Rounds for noise breakdown"><span>Rounds</span>
+          <button id="a-1">1</button><button id="a-2">2</button><button id="a-3">3</button></div>
+        <svg id="ch-abl" viewBox="0 0 520 250" role="img" aria-label="Failures per 1000 runs with noise on one source only"></svg>
+        <p class="tbl-note">Noise on one source at a time (MWPM decoder). Gate and idle noise grow with every round; measurement and reset noise in the middle rounds are absorbed by the history decoder. Each source alone is small. Most failures come from two faults of different kinds meeting.</p>
+      </div>
+    </div>
+    <div class="panel chart">
+      <h3>Is checking worth it?</h3>
+      <div class="legend" id="lg-e7"></div>
+      <div class="circuit-scroll"><svg id="ch-e7" viewBox="0 0 1000 280" role="img" aria-label="Checking every round versus not checking, two noise models"></svg></div>
+      <p class="tbl-note">With the same noise on every operation, checking wins and the gap grows each round. When idle qubits are much quieter than gates (idle noise p/10), not checking wins at 1 to 3 rounds, and it kept winning in our longer runs up to 20 rounds.</p>
+      <details><summary>Show as table</summary><table id="tb-e7"></table></details>
+    </div>
+  </section>
+
+  <footer>
+    <div>Raghav Ganapathy R V (URK24CS1280) · Roshan Immanuel E (URK24CS1268)</div>
+    <div>Numbers from <code>results/tables.md</code> (experiments E1, E4 and E7) in <a href="https://github.com/roshanimmanuel792/Quantumn-26" target="_blank" rel="noopener">github.com/roshanimmanuel792/Quantumn-26</a>. Simulated in Stim and cross-checked in Qiskit Aer.</div>
+  </footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; moveTip(e); }
+function moveTip(e) { tip.style.left = Math.min(e.clientX + 12, innerWidth - 250) + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+function hideTip() { tip.hidden = true; }
+function hover(node, html) {
+  node.addEventListener("pointerenter", e => showTip(e, html));
+  node.addEventListener("pointermove", moveTip);
+  node.addEventListener("pointerleave", hideTip);
+}
+
+/* ---------- circuit model (same layout as rse/circuits.py: d0-d2 data, a0 checks d0d1, a1 checks d1d2) ---------- */
+const CX = [[0, 3], [1, 4], [1, 3], [2, 4]];   // (control, target) in time order within a round
+const U = 44, Y = [52, 100, 148, 214, 262];
+function layout(r) {
+  const X = {}, x0 = 92, w = 5.2 * U;
+  for (let t = 0; t < r; t++) {
+    const b = x0 + t * w;
+    X["band" + t] = [b + 0.15 * U, b + 5.05 * U];
+    X["D" + t] = b + 0.5 * U; X["R" + t] = b + 1.25 * U;
+    [2.05, 2.65, 3.25, 3.85].forEach((f, k) => X["C" + t + "_" + k] = b + f * U);
+    X["M" + t] = b + 4.6 * U;
+  }
+  const bf = x0 + r * w;
+  X["D" + r] = bf + 0.5 * U; X.F = bf + 1.35 * U; X.end = bf + 2.0 * U;
+  return X;
+}
+function sim(r, F) {
+  const X = layout(r), st = [0, 0, 0, 0, 0], snaps = [], s = [];
+  const snap = (x, extra) => snaps.push(Object.assign({ x, st: st.slice() }, extra));
+  for (let t = 0; t <= r; t++) {
+    for (let j = 0; j < 3; j++) if (F.has(`D${t}_${j}`)) st[j] ^= 1;
+    snap(X["D" + t], { kind: "D", t });
+    if (t === r) break;
+    for (let j = 0; j < 2; j++) st[3 + j] = F.has(`R${t}_${j}`) ? 1 : 0;
+    snap(X["R" + t], { kind: "R", t });
+    CX.forEach(([c, g], k) => {
+      st[g] ^= st[c];
+      if (F.has(`C${t}_${k}`)) st[c] ^= 1;
+      snap(X[`C${t}_${k}`], { kind: "C", t });
+    });
+    const m = [st[3] ^ +F.has(`M${t}_0`), st[4] ^ +F.has(`M${t}_1`)];
+    s.push(m);
+    snap(X["M" + t], { kind: "M", t, m });
+  }
+  const fd = st.slice(0, 3);
+  snap(X.F, { kind: "F", fd });
+  const det = [];
+  for (let t = 0; t < r; t++) for (let j = 0; j < 2; j++) det.push(s[t][j] ^ (t ? s[t - 1][j] : 0));
+  for (let j = 0; j < 2; j++) det.push(fd[j] ^ fd[j + 1] ^ s[r - 1][j]);
+  return { snaps, s, fd, det };
+}
+function spots(r) {
+  const X = layout(r), out = [];
+  for (let t = 0; t <= r; t++) for (let j = 0; j < 3; j++)
+    out.push({ id: `D${t}_${j}`, x: X["D" + t], y: Y[j], g: "X",
+      label: t < r ? `Bit flip on d${j} before round ${t + 1}` : `Bit flip on d${j} before the final readout` });
+  for (let t = 0; t < r; t++) {
+    for (let j = 0; j < 2; j++) out.push({ id: `R${t}_${j}`, x: X["R" + t], y: Y[3 + j] - 19, g: "1",
+      label: `Bad reset: a${j} starts round ${t + 1} as 1 instead of 0` });
+    CX.forEach(([c, g], k) => out.push({ id: `C${t}_${k}`, x: X[`C${t}_${k}`] + 0.3 * U, y: Y[c], g: "X",
+      label: `Gate fault: the CNOT d${c}→a${g - 3} in round ${t + 1} also flips d${c}` }));
+    for (let j = 0; j < 2; j++) out.push({ id: `M${t}_${j}`, x: X["M" + t], y: Y[3 + j] - 21, g: "≠",
+      label: `Wrong readout: a${j} in round ${t + 1} reports the opposite bit` });
+  }
+  return out;
+}
+const bits = a => a.reduce((acc, b, i) => acc | (b << i), 0);
+const maj = d => (d[0] + d[1] + d[2] >= 2 ? 1 : 0);
+const LOOKUP = { "10": 0, "11": 1, "01": 2 };
+function historyDecode(r, obsMask, placed) {
+  // fewest faults that reproduce every detection event (the idea behind MWPM / ML on the syndrome history)
+  const cat = spots(r).map(sp => { const o = sim(r, new Set([sp.id])); return { sp, mask: bits(o.det), flip: bits(o.fd) }; });
+  const n = cat.length;
+  if (obsMask === 0) return { faults: [], flip: 0, tie: false };
+  for (let w = 1; w <= 3; w++) {
+    const sols = [];
+    const rec = (start, chosen, mask, flip) => {
+      if (chosen.length === w) { if (mask === obsMask) sols.push({ faults: chosen.slice(), flip }); return; }
+      for (let i = start; i < n; i++) { chosen.push(cat[i].sp); rec(i + 1, chosen, mask ^ cat[i].mask, flip ^ cat[i].flip); chosen.pop(); }
+    };
+    rec(0, [], 0, 0);
+    // equally short explanations leave identical traces; show the placed faults when they are one of them
+    const pick = sols.find(s => s.faults.length === placed.size && s.faults.every(f => placed.has(f.id))) || sols[0];
+    if (sols.length) return Object.assign(pick, { tie: new Set(sols.map(s => s.flip)).size > 1 });
+  }
+  return null;
+}
+
+/* ---------- scenarios ---------- */
+const PRESETS = {
+  none: { r: 3, f: [], text: "<strong>No fault.</strong> Every check reports 00 in every round, the data reads 000, and every decoder returns the stored value." },
+  data: { r: 3, f: ["D1_1"], text: "<strong>A data error.</strong> d1 flips before round 2. Both checks contain d1, so both report 1 from round 2 on: syndrome 11 points at the middle qubit. The change between rounds 1 and 2 also dates the error. Every decoder fixes it." },
+  meas: { r: 3, f: ["M1_0"], text: "<strong>A wrong readout.</strong> The helper a0 reports the wrong bit in round 2, so the syndrome blinks 0 → 1 → 0. A real data error would stay on. Two detection events back to back in time mark a readout error, so the history decoder leaves the data alone." },
+  inside: { r: 3, f: ["C2_1"], text: "<strong>The check itself causes the error.</strong> In round 3, the CNOT from d1 to a1 goes wrong and also flips d1. a1 had already copied the old d1, and a0 then copies the new one, so the syndrome reads 10, which means “d0 flipped”. The last-round decoder flips d0, leaving two wrong qubits and a logical error. The history decoder compares the syndrome with the final data and is not fooled. This is the case from §5.5 of the report." },
+  two: { r: 3, f: ["D1_0", "D1_1"], text: "<strong>Two faults beat the code.</strong> d0 and d1 both flip before round 2. The syndrome 01 looks exactly like a single flip of d2, so every decoder 'repairs' d2 and ends at 111: a logical error. A distance-3 code corrects any one fault, not two. Every extra round adds more places for two faults to meet, which is why success drops from 1 to 3 rounds." },
+};
+const S = { r: 3, F: new Set(), preset: "data", step: 0, timer: null };
+function setPreset(name) {
+  const p = PRESETS[name];
+  S.preset = name; S.r = p.r; S.F = new Set(p.f); stop(); S.step = Infinity; render();
+}
+function setRounds(r) {
+  S.r = r; S.F = new Set([...S.F].filter(id => spots(r).some(sp => sp.id === id)));
+  S.preset = null; stop(); S.step = Infinity; render();
+}
+function stop() { if (S.timer) clearInterval(S.timer); S.timer = null; $("play").textContent = "▶ Play"; }
+function play() {
+  if (S.timer) { stop(); return; }
+  const n = sim(S.r, S.F).snaps.length;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { S.step = Infinity; render(); return; }
+  if (S.step >= n - 1) S.step = -1;
+  $("play").textContent = "❚❚ Pause";
+  S.timer = setInterval(() => { S.step++; render(); if (S.step >= n - 1) stop(); }, 420);
+  S.step++; render();
+}
+function stepOnce() {
+  stop(); const n = sim(S.r, S.F).snaps.length;
+  S.step = S.step >= n - 1 ? 0 : S.step + 1; render();
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  const r = S.r, res = sim(r, S.F), X = layout(r), svg = $("circuit");
+  const last = res.snaps.length - 1, step = Math.min(S.step, last), done = step >= last;
+  const reachedM = t => res.snaps.findIndex(sn => sn.kind === "M" && sn.t === t) <= step;
+  svg.innerHTML = "";
+  const W = X.end + 24, H = 292;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.minWidth = Math.round(W * 0.82) + "px";
+  for (let t = 0; t < r; t++) {
+    const [a, b] = X["band" + t];
+    el("rect", { x: a, y: 4, width: b - a, height: H - 8, rx: 8, fill: "var(--band)" }, svg);
+    el("text", { x: (a + b) / 2, y: 22, "text-anchor": "middle", fill: "var(--muted)", "font-size": 12, "font-weight": 600 }, svg, `ROUND ${t + 1}`);
+  }
+  el("text", { x: X["D" + r] + 0.4 * U, y: 22, "text-anchor": "middle", fill: "var(--muted)", "font-size": 12, "font-weight": 600 }, svg, "READOUT");
+  ["d0", "d1", "d2", "a0", "a1"].forEach((n, q) => {
+    el("text", { x: 8, y: Y[q] + 4, fill: "var(--ink)", "font-size": 14, "font-weight": 600 }, svg, n);
+    el("text", { x: 34, y: Y[q] + 4, fill: "var(--muted)", "font-size": 11 }, svg, q < 3 ? "data" : q === 3 ? "d0⊕d1" : "d1⊕d2");
+  });
+  // wires: each segment coloured by the qubit's value, drawn only up to the playhead
+  const xs = [76].concat(res.snaps.map(sn => sn.x)), states = [[0, 0, 0, 0, 0]].concat(res.snaps.map(sn => sn.st));
+  for (let q = 0; q < 5; q++) {
+    for (let i = 0; i < xs.length - 1; i++) {
+      const x2 = q < 3 ? xs[i + 1] : Math.min(xs[i + 1], X.F - 0.6 * U);
+      if (x2 <= xs[i]) continue;
+      const shown = i <= step, v = states[i][q];
+      el("line", { x1: xs[i], x2, y1: Y[q], y2: Y[q], stroke: shown && v ? "var(--one)" : "var(--wire)",
+        "stroke-width": shown && v ? 3.5 : 2, "stroke-dasharray": shown ? "" : "3 5", "stroke-linecap": "round" }, svg);
+    }
+  }
+  for (let t = 0; t < r; t++) {
+    for (let j = 0; j < 2; j++) {
+      const g = el("g", {}, svg);
+      el("rect", { x: X["R" + t] - 15, y: Y[3 + j] - 11, width: 30, height: 22, rx: 4, fill: "var(--surface)", stroke: "var(--muted)" }, g);
+      el("text", { x: X["R" + t], y: Y[3 + j] + 4, "text-anchor": "middle", "font-size": 11, fill: "var(--ink)" }, g, "|0⟩");
+    }
+    CX.forEach(([c, g], k) => {
+      const x = X[`C${t}_${k}`];
+      el("line", { x1: x, x2: x, y1: Y[c], y2: Y[g] + 10, stroke: "var(--ink)", "stroke-width": 1.6 }, svg);
+      el("circle", { cx: x, cy: Y[c], r: 4.5, fill: "var(--ink)" }, svg);
+      el("circle", { cx: x, cy: Y[g], r: 10, fill: "var(--surface)", stroke: "var(--ink)", "stroke-width": 1.6 }, svg);
+      el("line", { x1: x - 10, x2: x + 10, y1: Y[g], y2: Y[g], stroke: "var(--ink)", "stroke-width": 1.6 }, svg);
+    });
+    const shownM = reachedM(t);
+    for (let j = 0; j < 2; j++) {
+      const x = X["M" + t], y = Y[3 + j];
+      el("rect", { x: x - 15, y: y - 12, width: 30, height: 24, rx: 4, fill: "var(--surface)", stroke: "var(--ink)", "stroke-width": 1.4 }, svg);
+      if (shownM) el("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 14, "font-weight": 600, fill: res.s[t][j] ? "var(--one)" : "var(--ink)" }, svg, res.s[t][j]);
+      else el("path", { d: `M${x - 9} ${y + 6} A 9 9 0 0 1 ${x + 9} ${y + 6} M${x} ${y + 6} L${x + 6} ${y - 6}`, fill: "none", stroke: "var(--ink)", "stroke-width": 1.4 }, svg);
+    }
+  }
+  for (let q = 0; q < 3; q++) {
+    const x = X.F, y = Y[q];
+    el("rect", { x: x - 15, y: y - 12, width: 30, height: 24, rx: 4, fill: "var(--surface)", stroke: "var(--ink)", "stroke-width": 1.4 }, svg);
+    if (done) el("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 14, "font-weight": 600, fill: res.fd[q] ? "var(--one)" : "var(--ink)" }, svg, res.fd[q]);
+    else el("path", { d: `M${x - 9} ${y + 6} A 9 9 0 0 1 ${x + 9} ${y + 6} M${x} ${y + 6} L${x + 6} ${y - 6}`, fill: "none", stroke: "var(--ink)", "stroke-width": 1.4 }, svg);
+  }
+  if (!done || S.timer) {
+    const px = step < 0 ? 76 : res.snaps[step].x;
+    el("line", { x1: px, x2: px, y1: 30, y2: H - 10, stroke: "var(--s4)", "stroke-width": 2, opacity: 0.7 }, svg);
+  }
+  // fault spots: small hollow targets; filled when a fault is placed
+  for (const sp of spots(r)) {
+    const on = S.F.has(sp.id), g = el("g", { tabindex: 0, role: "button", "aria-pressed": on, "aria-label": sp.label, style: "cursor:pointer" }, svg);
+    el("circle", { cx: sp.x, cy: sp.y, r: 13, fill: "transparent" }, g);
+    if (on) {
+      el("circle", { cx: sp.x, cy: sp.y, r: 9, fill: "var(--fault)" }, g);
+      el("text", { x: sp.x, y: sp.y + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#fff" }, g, sp.g);
+    } else el("circle", { cx: sp.x, cy: sp.y, r: 5, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 1.2, "stroke-dasharray": "2 2" }, g);
+    hover(g, sp.label + (on ? "<br><b>Click to remove</b>" : "<br><b>Click to add this fault</b>"));
+    const toggle = () => { on ? S.F.delete(sp.id) : S.F.add(sp.id); S.preset = null; stop(); S.step = Infinity; hideTip(); render(); };
+    g.addEventListener("click", toggle);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  }
+
+  // syndrome history table
+  const syn = $("syn");
+  let h = "<tr><th>Check</th>" + Array.from({ length: r }, (_, t) => `<th>R${t + 1}</th>`).join("") + "<th>Final</th></tr>";
+  for (let j = 0; j < 2; j++) {
+    h += `<tr><td>a${j} · d${j}⊕d${j + 1}</td>`;
+    for (let t = 0; t < r; t++) {
+      const v = res.s[t][j], ev = res.det[2 * t + j], shown = reachedM(t);
+      h += `<td><span class="bit ${shown ? (v ? "one " : "") + (ev ? "event" : "") : "wait"}">${shown ? v : "·"}</span></td>`;
+    }
+    const fv = res.fd[j] ^ res.fd[j + 1], fev = res.det[2 * r + j];
+    h += `<td><span class="bit ${done ? (fv ? "one " : "") + (fev ? "event" : "") : "wait"}">${done ? fv : "·"}</span></td></tr>`;
+  }
+  syn.innerHTML = h;
+
+  // decoders
+  const fd = res.fd, fds = fd.join("");
+  const sl = res.s[r - 1].join(""), q = LOOKUP[sl];
+  const lr = fd.slice(); if (q !== undefined) lr[q] ^= 1;
+  const hd = historyDecode(r, bits(res.det), S.F);
+  const hdData = hd ? fd.map((b, i) => b ^ (hd.flip >> i & 1)) : null;
+  const rows = [
+    { n: "Majority vote", p: "Reads the three data qubits at the end and takes the majority.", calc: `${fds} → majority ${maj(fd)}`, ok: maj(fd) === 0 },
+    { n: "Last-round lookup", p: "Uses only the last round's syndrome to flip one qubit, then takes the majority.",
+      calc: `syndrome ${sl} → ${q === undefined ? "no flip" : "flip d" + q} → ${lr.join("")} → majority ${maj(lr)}`, ok: maj(lr) === 0 },
+    { n: "History decoder", p: "Finds the fewest faults that explain every ringed change in the history. Our MWPM and exact-ML decoders work on this idea.",
+      calc: !hd ? "more than 3 faults: not searched" : hd.faults.length === 0 ? "no detection events → no correction → 000"
+        : `best explanation (${hd.faults.length} fault${hd.faults.length > 1 ? "s" : ""}): ${hd.faults.map(f => f.label).join("; ")} → ${hdData.join("")}${hd.tie ? " (tie between explanations)" : ""}`,
+      ok: hd ? hdData.join("") === "000" : false },
+  ];
+  $("dec").innerHTML = rows.map(rw => `<div class="drow"><h3>${rw.n}</h3>
+    <span class="pill ${!done ? "wait" : rw.ok ? "ok" : "bad"}">${!done ? "Waiting…" : rw.ok ? "✓ Correct" : "✗ Logical error"}</span>
+    <p>${rw.p}</p><div class="calc">${done ? rw.calc : "runs after the final readout"}</div></div>`).join("");
+
+  const nf = S.F.size;
+  $("story").innerHTML = S.preset ? PRESETS[S.preset].text
+    : `<strong>Your circuit.</strong> ${nf} fault${nf === 1 ? "" : "s"} placed, ${res.det.reduce((a, b) => a + b, 0)} detection events. ` +
+      `${rows.filter(x => x.ok).length} of 3 decoders recover the stored value.`;
+  ["none", "data", "meas", "inside", "two"].forEach(k => $("p-" + k).setAttribute("aria-pressed", S.preset === k));
+  [1, 2, 3].forEach(k => $("r-" + k).setAttribute("aria-pressed", S.r === k));
+}
+
+/* ---------- results (copied from results/tables.md: failures / shots) ---------- */
+const SHOTS = 2000000;
+const E1 = {
+  majority: [8097, 16566, 28064], last_round: [19523, 26581, 36631], mwpm_history: [8638, 14633, 20937], ml_history: [8053, 13560, 19544],
+  physical_baseline: [77326, 114126, 149256],
+};
+const DEC = [["majority", "Majority vote", "--s1"], ["last_round", "Last-round lookup", "--s2"], ["mwpm_history", "MWPM (history)", "--s3"], ["ml_history", "Exact ML (history)", "--s4"]];
+const E4 = { // MWPM logical error rate, p = 0.01 on one source only
+  gate_only: [1.44e-4, 5.61e-4, 1.01e-3], idle_only: [2.09e-4, 5.87e-4, 9.20e-4], meas_only: [2.97e-4, 3.10e-4, 3.01e-4],
+  reset_only: [3.10e-4, 2.85e-4, 2.93e-4], all: [4.32e-3, 7.40e-3, 1.03e-2],
+};
+const E7 = {
+  uniform: { ext: [7818, 13723, 19647], none: [9018, 18711, 31524] },
+  idle_light: { ext: [4396, 5622, 6925], none: [2779, 3256, 3977] },
+};
+const per1000 = f => f / SHOTS * 1000;
+const fmt = (v, d = 2) => v.toFixed(d);
+
+function tiles() {
+  $("tiles").innerHTML = [0, 1, 2].map(i => {
+    const ps = 1 - E1.ml_history[i] / SHOTS;
+    return `<div class="tile"><span class="k">After ${i + 1} round${i ? "s" : ""}</span><span class="v">${(ps * 100).toFixed(3)}%</span>
+      <span class="d">logical success, exact-ML decoder</span></div>`;
+  }).join("");
+  const u = E1.physical_baseline.map(per1000);
+  $("unenc").innerHTML = `For comparison, an unprotected qubit over the same time fails ${u.map(v => fmt(v, 1)).join(", ")} times per 1,000 after 1, 2 and 3 rounds.`;
+}
+function axisY(svg, x0, x1, y, v, label) {
+  el("line", { x1: x0, x2: x1, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1 }, svg);
+  el("text", { x: x0 - 8, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, svg, label ?? v);
+}
+function barPath(x, y0, w, h) {
+  const r = Math.min(4, w / 2, h);
+  return `M${x} ${y0} V${y0 - h + r} Q${x} ${y0 - h} ${x + r} ${y0 - h} H${x + w - r} Q${x + w} ${y0 - h} ${x + w} ${y0 - h + r} V${y0} Z`;
+}
+function decoderChart() {
+  const svg = $("ch-dec"), L = 44, R = 510, T = 16, B = 262, max = 20, sy = v => B - v / max * (B - T);
+  $("lg-dec").innerHTML = DEC.map(([, n, c]) => `<span class="key"><span class="dot" style="background:var(${c});border-radius:3px"></span>${n}</span>`).join("");
+  for (let v = 0; v <= max; v += 5) axisY(svg, L, R, sy(v), v);
+  const gw = (R - L) / 3, bw = 22, gap = 2;
+  [0, 1, 2].forEach(i => {
+    const cx = L + gw * (i + 0.5), x0 = cx - (DEC.length * (bw + gap) - gap) / 2;
+    DEC.forEach(([k, n, c], d) => {
+      const v = per1000(E1[k][i]), x = x0 + d * (bw + gap);
+      const p = el("path", { d: barPath(x, B, bw, B - sy(v)), fill: `var(${c})` }, svg);
+      hover(p, `<b>${n}</b>, ${i + 1} round${i ? "s" : ""}<br>${fmt(v)} failures per 1,000 (${E1[k][i].toLocaleString()} of 2,000,000)`);
+      if (k === "ml_history") el("text", { x: x + bw / 2, y: sy(v) - 6, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: "var(--ink)" }, svg, fmt(v, 1));
+    });
+    el("text", { x: cx, y: B + 20, "text-anchor": "middle", "font-size": 13, fill: "var(--ink)" }, svg, `${i + 1} round${i ? "s" : ""}`);
+  });
+  el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "var(--muted)" }, svg);
+  $("tb-dec").innerHTML = "<tr><th>Decoder</th><th>1 round</th><th>2 rounds</th><th>3 rounds</th></tr>" +
+    DEC.concat([["physical_baseline", "Unprotected qubit"]]).map(([k, n]) => `<tr><td>${n}</td>${E1[k].map(f => `<td>${fmt(per1000(f))}</td>`).join("")}</tr>`).join("");
+}
+let ablR = 3;
+function ablationChart() {
+  const svg = $("ch-abl"); svg.innerHTML = "";
+  const rows = [["gate_only", "CNOT gates only"], ["idle_only", "Idle waiting only"], ["meas_only", "Measurement only"], ["reset_only", "Reset only"], ["all", "All sources together"]];
+  const L = 150, R = 470, T = 10, rowH = 44, max = 12;
+  const sx = v => L + v / max * (R - L);
+  for (let v = 0; v <= max; v += 3) {
+    el("line", { x1: sx(v), x2: sx(v), y1: T, y2: T + rows.length * rowH, stroke: "var(--line)" }, svg);
+    el("text", { x: sx(v), y: T + rows.length * rowH + 18, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, svg, v);
+  }
+  el("text", { x: R, y: T + rows.length * rowH + 36, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, svg, "failures per 1,000 runs");
+  rows.forEach(([k, n], i) => {
+    const v = E4[k][ablR - 1] * 1000, y = T + i * rowH + 10, h = 22, w = Math.max(sx(v) - L, 2);
+    el("text", { x: L - 10, y: y + 15, "text-anchor": "end", "font-size": 13, fill: "var(--ink)", "font-weight": k === "all" ? 600 : 400 }, svg, n);
+    const p = el("path", { d: `M${L} ${y} H${L + w - Math.min(4, w / 2)} Q${L + w} ${y} ${L + w} ${y + Math.min(4, w / 2)} V${y + h - Math.min(4, w / 2)} Q${L + w} ${y + h} ${L + w - Math.min(4, w / 2)} ${y + h} H${L} Z`,
+      fill: k === "all" ? "var(--ink)" : "var(--s3)" }, svg);
+    hover(p, `<b>${n}</b>, ${ablR} round${ablR > 1 ? "s" : ""}<br>${fmt(v)} failures per 1,000`);
+    el("text", { x: L + w + 6, y: y + 15, "font-size": 12, "font-weight": 600, fill: "var(--ink)" }, svg, fmt(v));
+  });
+  [1, 2, 3].forEach(k => $("a-" + k).setAttribute("aria-pressed", ablR === k));
+}
+function e7Chart() {
+  const svg = $("ch-e7");
+  const series = [["ext", "Check every round (exact ML)", "--s4"], ["none", "Don't check, majority vote at the end", "--s1"]];
+  $("lg-e7").innerHTML = series.map(([, n, c]) => `<span class="key"><span class="sw" style="background:var(${c})"></span>${n}</span>`).join("");
+  const panels = [["uniform", "Same noise everywhere (p = 0.01)"], ["idle_light", "Quiet idling (idle noise p/10)"]];
+  panels.forEach(([m, title], pi) => {
+    const ox = pi * 500, L = ox + 56, R = ox + 400, T = 36, B = 238, max = 16;
+    const sy = v => B - v / max * (B - T), sxr = i => L + 30 + i * ((R - L - 60) / 2);
+    el("text", { x: L, y: 18, "font-size": 14, "font-weight": 600, fill: "var(--ink)" }, svg, title);
+    for (let v = 0; v <= max; v += 4) axisY(svg, L, R, sy(v), v);
+    [0, 1, 2].forEach(i => el("text", { x: sxr(i), y: B + 20, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, svg, `${i + 1} round${i ? "s" : ""}`));
+    series.forEach(([k, n, c]) => {
+      const vals = E7[m][k].map(per1000);
+      el("polyline", { points: vals.map((v, i) => `${sxr(i)},${sy(v)}`).join(" "), fill: "none", stroke: `var(${c})`, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      vals.forEach((v, i) => {
+        const g = el("g", {}, svg);
+        el("circle", { cx: sxr(i), cy: sy(v), r: 14, fill: "transparent" }, g);
+        el("circle", { cx: sxr(i), cy: sy(v), r: 4.5, fill: `var(${c})`, stroke: "var(--surface)", "stroke-width": 2 }, g);
+        hover(g, `<b>${n}</b><br>${title}, ${i + 1} round${i ? "s" : ""}: ${fmt(v)} failures per 1,000`);
+      });
+      el("text", { x: sxr(2) + 10, y: sy(vals[2]) + 4, "font-size": 12, "font-weight": 600, fill: "var(--ink)" }, svg, fmt(vals[2], 1));
+    });
+  });
+  $("tb-e7").innerHTML = "<tr><th>Noise model</th><th>Strategy</th><th>1 round</th><th>2 rounds</th><th>3 rounds</th></tr>" +
+    panels.flatMap(([m, title]) => series.map(([k, n]) => `<tr><td>${title}</td><td>${n}</td>${E7[m][k].map(f => `<td>${fmt(per1000(f))}</td>`).join("")}</tr>`)).join("");
+}
+
+["none", "data", "meas", "inside", "two"].forEach(k => $("p-" + k).addEventListener("click", () => setPreset(k)));
+[1, 2, 3].forEach(k => $("r-" + k).addEventListener("click", () => setRounds(k)));
+[1, 2, 3].forEach(k => $("a-" + k).addEventListener("click", () => { ablR = k; ablationChart(); }));
+$("play").addEventListener("click", play);
+$("step").addEventListener("click", stepOnce);
+tiles(); decoderChart(); ablationChart(); e7Chart();
+setPreset("data");
+</script>
+</body>
+</html>

@@ -90,7 +90,7 @@ For a superposition α|000⟩ + β|111⟩ with a flip on d1, both branches give 
 
 ## 2.5 Using the syndrome history: detection events
 
-Let s_{t} be the syndrome in round t. The *detection events* are s_{1} (compared with the known starting value 0), then s_{t} ⊕ s_{t−1} for later rounds, and finally (parity of the measured data) ⊕ s_{r}. With r rounds there are 2r + 2 detection events. A data error that persists fires a detection event once, when it first appears. A one-off wrong measurement fires two detection events next to each other in time. That difference is what history-based decoding uses.
+Let s_{t} be the syndrome in round t. The *detection events* are s_{1} (compared with the known starting value 0), then s_{t} ⊕ s_{t−1} for later rounds, and finally (parity of the measured data) ⊕ s_{r}. With r rounds there are 2r + 2 detection events. A data error that persists fires a detection event once, when it first appears. A one-off wrong measurement fires two detection events next to each other in time. That difference is what history-based decoding uses. Figure 13 (Appendix B) shows the full 3-round circuit with a bit flip injected on d1 after round 1. A noiseless run gives syndromes 00, 11, 11, so the change between rounds 1 and 2 dates the error.
 
 ## 2.6 Ancilla handling, and why no flag qubits
 
@@ -419,6 +419,20 @@ The figures below show the console output of running the project (`pytest`, then
 
 *Figure 12. Running the experiments: E7, extraction vs no extraction.*
 
+![Three rounds with an injected error](../figures/circuit_r3_error.png)
+
+*Figure 13. The simulated circuit for 3 rounds, with an X (bit flip) inserted on d1 after round 1. A noiseless Aer run of this circuit gives syndromes m0m1 = 00, m2m3 = 11, m4m5 = 11 and data 010: the error appears in round 2 and stays, as a persistent data error should (§2.5). Drawn and checked by `scripts/export_visualizer.py`.*
+
+The same idea can be stepped through gate by gate in the browser with Quirk, a free online quantum circuit simulator. The links (1 to 3 rounds, with and without an injected error) are in `visualizer/quirk_links.md` in the repository. Quirk has no reset, so each round there uses a fresh pair of ancillas, which plays the same role. The data start in the superposition (|000⟩ + |111⟩)/√2 (H, then two CNOTs), so the screenshots also show that the syndrome check leaves the superposition intact. Quirk circuits are noiseless. In Quirk's readouts, "On" means the wire is |1⟩.
+
+![Quirk: one round, error and correction](../figures/quirk_3.png)
+
+*Figure 14. Quirk, one round: an X on data wire 2 (d1), one syndrome round, then the correction X on d1. The ancillas read On, On (syndrome 11). After the correction the data are back in (|000⟩ + |111⟩)/√2: each data wire is still 50 %, and the only remaining amplitudes are data 000 and 111.*
+
+![Quirk: three rounds with an error before round 2](../figures/quirk_6.png)
+
+*Figure 15. Quirk, three rounds with an X on d1 before round 2. Wires 4–5 are the round-1 ancillas (Off, Off = 00), wires 6–7 round 2 (On, On = 11) and wires 8–9 round 3 (On, On = 11): the same history as Figure 13. Screenshots taken by `scripts/quirk_screenshots.py`.*
+
 # Appendix C. Source code
 
 **Source code repository: https://github.com/roshanimmanuel792/Quantumn-26**
@@ -434,5 +448,6 @@ The repository holds the complete, runnable project: source code, tests, experim
 | `rse/stats.py`, `rse/experiment.py` | Wilson intervals, McNemar test, sampling and result files |
 | `scripts/run_all.py`, `scripts/make_figures.py` | all experiments; all figures and tables |
 | `scripts/build_report.py`, `scripts/render_console.py` | this report; the program-output figures |
+| `scripts/export_visualizer.py`, `scripts/quirk_screenshots.py`, `visualizer/` | Figure 13, Quirk links and screenshots (Figures 14–15), QASM files |
 | `tests/` | 87 automated tests |
 | `results/` | every experiment's configuration, summary and run logs |

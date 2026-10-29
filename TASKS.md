@@ -60,3 +60,10 @@ Legend: `[ ]` todo · `[x]` done · `[!]` blocked or failed (see note)
 - [x] `scripts/render_console.py` turns the logs into images (report Appendix B, Figures 10–12); omitted lines are marked in the image.
 - [x] Report: Appendix C is now the repository link plus a file table; §4.4 points to the repository.
 - [x] Pushed to https://github.com/roshanimmanuel792/Quantumn-26 (private).
+
+## Stage 10: Visualization
+- [x] `scripts/export_visualizer.py`: Quirk links (1–3 rounds, with and without an injected X on d1; fresh ancillas per round stand in for reset) and OpenQASM files for IBM Quantum Composer. Quirk syndromes checked by replaying the same columns in Qiskit.
+- [x] Figure 13 (Appendix B): the 3-round project circuit with X on d1 after round 1; a noiseless Aer run gives syndromes 00, 11, 11 and data 010 (asserted in the script). Report still 27 pages.
+- [x] `scripts/quirk_screenshots.py` (Playwright, headless Chromium) opened all 6 Quirk links with no page errors; the readouts match the expected syndromes. Figures 14–15 added; report is 28 pages.
+- [x] `visualizer/syndrome_lab.html`: standalone interactive page (fault placement, playback, syndrome history, majority / last-round / fewest-faults history decoders, charts of E1, E4, E7 from `results/tables.md`). Node check: every single fault is fixed by its history decoder; last-round fails only on X on d1 between its CNOTs in the last round (as in E0); the two-fault scenario fails all three.
+- [ ] IBM Quantum Composer path not demonstrated (needs an IBM login); Quirk is the demo tool.
