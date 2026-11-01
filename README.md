@@ -1,4 +1,5 @@
 # Repeated Syndrome Extraction in Noisy Quantum Circuits
+encoding and decoding of 3 bit
 
 Repository: https://github.com/roshanimmanuel792/Quantumn-26
 
